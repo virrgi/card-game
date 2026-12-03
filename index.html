@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Kartu - Stage 17</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #111827;
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .game {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .status {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .character {
+            flex: 1;
+            background: #1f2937;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .hp {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+
+        .energy {
+            color: #facc15;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .turn {
+            text-align: center;
+            background: #374151;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .battle-area {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .active-card {
+            width: 180px;
+            height: 230px;
+            margin: auto;
+            border: 3px solid white;
+            border-radius: 15px;
+            background: #1f2937;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            padding: 10px;
+        }
+
+        .active-card .icon {
+            font-size: 52px;
+        }
+
+        .active-card .value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .active-card .desc {
+            font-size: 12px;
+            color: #d1d5db;
+            line-height: 1.3;
+        }
+
+        /* AREA KHUSUS KARTU SHOP SAAT PERTANDINGAN */
+        .shop-battle-section {
+            background: #1f2937;
+            border: 2px solid #f59e0b;
+            border-radius: 14px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .shop-battle-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .shop-battle-title {
+            font-weight: bold;
+            color: #fbbf24;
+            font-size: 16px;
+        }
+
+        .shop-battle-note {
+            font-size: 12px;
+            color: #d1d5db;
+        }
+
+        .shop-battle-slots {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            min-height: 175px;
+            align-items: center;
+        }
+
+        .shop-battle-empty {
+            color: #9ca3af;
+            font-size: 14px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .shop-slot-card {
+            position: relative;
+            width: 140px;
+            min-height: 192px;
+            border-radius: 12px;
+            padding: 10px;
+            background: #111827;
+            border: 2px solid #f59e0b;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .shop-slot-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 8px 18px rgba(245, 158, 11, 0.25);
+        }
+
+        .shop-quota-badge {
+            background: #78350f;
+            color: #fde68a;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 3px 6px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+        }
+
+        .shop-slot-card .icon {
+            font-size: 26px;
+            margin-bottom: 4px;
+        }
+
+        .shop-slot-card .name {
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .shop-slot-card .desc {
+            font-size: 11px;
+            color: #cbd5e1;
+            line-height: 1.25;
+            margin-bottom: 6px;
+        }
+
+        .shop-slot-card .value {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .shop-slot-card .cost {
+            margin-top: 6px;
+            color: #facc15;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .shop-slot-status {
+            margin-top: 5px;
+            font-size: 11px;
+            color: #fca5a5;
+            font-weight: bold;
+        }
+
+        .hand-title {
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .hand {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            min-height: 205px;
+        }
+
+        .hand-card {
+            width: 138px;
+            min-height: 192px;
+            border-radius: 12px;
+            padding: 10px;
+            background: #1f2937;
+            border: 3px solid white;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .hand-card:hover {
+            transform: translateY(-8px);
+        }
+
+        .hand-card .icon {
+            font-size: 32px;
+            margin-bottom: 4px;
+        }
+
+        .hand-card .name {
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .hand-card .desc {
+            font-size: 11px;
+            color: #cbd5e1;
+            line-height: 1.25;
+            margin-bottom: 8px;
+        }
+
+        .hand-card .value {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .hand-card .cost {
+            margin-top: 6px;
+            color: #facc15;
+            font-weight: bold;
+        }
+
+        .attack {
+            border-color: #ef4444;
+        }
+
+        .defense {
+            border-color: #3b82f6;
+        }
+
+        .heal {
+            border-color: #22c55e;
+        }
+
+        .special {
+            border-color: #a855f7;
+        }
+
+        .cannot-play {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .cannot-play:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        button {
+            border: none;
+            padding: 12px 22px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            background: #2563eb;
+            color: white;
+            transition: 0.15s;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            background: #4b5563;
+            cursor: not-allowed;
+        }
+
+        .info {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 15px 0;
+            color: #d1d5db;
+            flex-wrap: wrap;
+        }
+
+        .log {
+            background: #1f2937;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            min-height: 100px;
+        }
+
+        .log-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        #logText {
+            color: #d1d5db;
+            line-height: 1.6;
+        }
+
+        .game-over {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            z-index: 999;
+        }
+
+        .game-over-box {
+            background: #1f2937;
+            padding: 35px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            border: 2px solid #4b5563;
+        }
+
+        .game-over h2 {
+            font-size: 32px;
+            margin-top: 0;
+        }
+
+        .restart {
+            margin-top: 15px;
+            background: #22c55e;
+        }
+
+        .restart:hover {
+            background: #16a34a;
+        }
+
+        .screen {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .lobby, .play-menu, .sub-screen {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #1f2937;
+            border-radius: 16px;
+            padding: 28px;
+            border: 2px solid #374151;
+        }
+
+        .lobby h1, .play-menu h1, .sub-screen h1 {
+            margin-top: 0;
+        }
+
+        .coin-box {
+            text-align: center;
+            font-size: 25px;
+            font-weight: bold;
+            color: #facc15;
+            background: #111827;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px 0 24px;
+        }
+
+        .coin-negative {
+            color: #f87171;
+        }
+
+        /* MENU UTAMA LOBBY */
+        .main-menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            max-width: 380px;
+            margin: 0 auto;
+        }
+
+        .menu-btn {
+            width: 100%;
+            font-size: 20px;
+            padding: 16px;
+            border-radius: 12px;
+        }
+
+        .play-main {
+            background: #22c55e;
+        }
+
+        .play-main:hover {
+            background: #16a34a;
+        }
+
+        .shop-main {
+            background: #d97706;
+        }
+
+        .shop-main:hover {
+            background: #b45309;
+        }
+
+        .history-main {
+            background: #2563eb;
+        }
+
+        .history-main:hover {
+            background: #1d4ed8;
+        }
+
+        .howto-main {
+            background: #7c3aed;
+        }
+
+        .howto-main:hover {
+            background: #6d28d9;
+        }
+
+        /* HISTORY */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .history-item {
+            background: #374151;
+            border-radius: 9px;
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .history-win {
+            border-left: 5px solid #22c55e;
+        }
+
+        .history-loss {
+            border-left: 5px solid #ef4444;
+        }
+
+        .history-draw {
+            border-left: 5px solid #facc15;
+        }
+
+        /* MODE GRID */
+        .mode-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .mode-card {
+            background: #374151;
+            border: 2px solid #4b5563;
+            border-radius: 13px;
+            padding: 18px;
+            text-align: left;
+        }
+
+        .mode-card h3 {
+            margin: 0 0 7px;
+        }
+
+        .mode-card p {
+            color: #d1d5db;
+            min-height: 44px;
+        }
+
+        .mode-card button {
+            width: 100%;
+        }
+
+        .mode-card.locked {
+            opacity: 0.55;
+        }
+
+        .back-button {
+            background: #4b5563;
+            margin-top: 22px;
+        }
+
+        .back-button:hover {
+            background: #374151;
+        }
+
+        .battle-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .battle-mode {
+            background: #374151;
+            padding: 9px 13px;
+            border-radius: 9px;
+            font-weight: bold;
+        }
+
+        .game-over-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .lobby-button {
+            margin-top: 15px;
+            background: #2563eb;
+        }
+
+        .result-reward {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 12px 0;
+        }
+
+        /* SHOP */
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .shop-item {
+            background: #374151;
+            border: 1px solid #4b5563;
+            border-radius: 11px;
+            padding: 14px;
+        }
+
+        .shop-item h3 {
+            margin: 0 0 5px;
+        }
+
+        .shop-item-effect {
+            font-size: 12px;
+            color: #93c5fd;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .shop-item p {
+            color: #d1d5db;
+            min-height: 42px;
+            margin-top: 0;
+        }
+
+        .shop-price {
+            color: #facc15;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .shop-item button {
+            width: 100%;
+            background: #d97706;
+        }
+
+        .shop-item button:hover {
+            background: #b45309;
+        }
+
+        .collection-count {
+            color: #d1d5db;
+            margin-top: 16px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .owned-shop-list {
+            margin-top: 22px;
+            background: #111827;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .owned-shop-list h2 {
+            margin: 0 0 12px;
+            font-size: 18px;
+            color: #fbbf24;
+        }
+
+        .owned-shop-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .owned-chip {
+            background: #374151;
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 13px;
+        }
+
+        /* CARA BERMAIN PLACEHOLDER */
+        .howto-placeholder {
+            background: #111827;
+            border: 2px dashed #4b5563;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            color: #9ca3af;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* MODAL TIMER */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.72);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-box {
+            width: min(520px, 100%);
+            background: #1f2937;
+            border: 2px solid #4b5563;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.4);
+        }
+
+        .timer-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .timer-option {
+            background: #374151;
+            border: 2px solid #4b5563;
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+        }
+
+        .timer-option:hover {
+            border-color: #60a5fa;
+            background: #4b5563;
+        }
+
+        .timer-option strong {
+            display: block;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .timer-option span {
+            color: #d1d5db;
+            font-size: 13px;
+        }
+
+        .timer-display {
+            background: #111827;
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 19px;
+            font-weight: bold;
+        }
+
+        .timer-warning {
+            color: #f87171;
+        }
+
+        @media (max-width: 600px) {
+            .status {
+                flex-direction: column;
+            }
+
+            .hand-card {
+                width: 115px;
+                min-height: 175px;
+            }
+
+            .active-card {
+                width: 155px;
+                height: 205px;
+            }
+
+            .mode-grid, .shop-grid, .timer-options {
+                grid-template-columns: 1fr;
+            }
+
+            .lobby, .play-menu, .sub-screen {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ========================= -->
+<!-- HALAMAN UTAMA (LOBBY)     -->
+<!-- ========================= -->
+<div id="lobby" class="screen">
+    <div class="lobby">
+        <h1>⚔️ Game Kartu</h1>
+        <div style="text-align:center;color:#facc15;font-weight:bold;">Menu Utama</div>
+
+        <div class="coin-box" id="lobbyCoinBox">
+            🪙 Koin: <span id="lobbyCoins">20</span>
+        </div>
+
+        <div class="main-menu-buttons">
+            <button class="menu-btn play-main" onclick="showPlayMenu()">
+                ▶️ PLAY
+            </button>
+
+            <button class="menu-btn shop-main" onclick="showShopScreen()">
+                🛒 SHOP
+            </button>
+
+            <button class="menu-btn history-main" onclick="showHistoryScreen()">
+                📜 HISTORY
+            </button>
+
+            <button class="menu-btn howto-main" onclick="showHowToPlayScreen()">
+                📖 CARA BERMAIN
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ========================= -->
+<!-- HALAMAN SHOP              -->
+<!-- ========================= -->
+<div id="shopScreen" class="screen" style="display:none;">
+    <div class="sub-screen">
+        <h1>🛒 Shop Kartu</h1>
+        <p style="text-align:center;color:#d1d5db;">
+            Kartu yang dibeli akan tampil di slot khusus saat bertanding dan dapat digunakan <strong>3 kali di 3 pertandingan berbeda</strong> (maksimal 1x per pertandingan).
+        </p>
+
+        <div class="coin-box" id="shopCoinBox">
+            🪙 Koin: <span id="shopCoins">20</span>
+        </div>
+
+        <div class="shop-grid">
+            <div class="shop-item">
+                <h3>💥 Kartu Serangan 10</h3>
+                <div class="shop-item-effect">Fungsi: Damage ke lawan</div>
+                <p>Memberikan 10 damage. Biaya energi: 4. Jatah: 3 pertandingan.</p>
+                <div class="shop-price">🪙 30 Koin</div>
+                <button onclick="buyShopCard('attack', 10, 4, 'Kartu Serangan 10', 30)">
+                    Beli
+                </button>
+            </div>
+
+            <div class="shop-item">
+                <h3>🛡️ Kartu Pertahanan 8</h3>
+                <div class="shop-item-effect">Fungsi: Tambah pertahanan</div>
+                <p>Menambahkan 8 pertahanan. Biaya energi: 3. Jatah: 3 pertandingan.</p>
+                <div class="shop-price">🪙 24 Koin</div>
+                <button onclick="buyShopCard('defense', 8, 3, 'Kartu Pertahanan 8', 24)">
+                    Beli
+                </button>
+            </div>
+
+            <div class="shop-item">
+                <h3>❤️ Kartu Darah 8</h3>
+                <div class="shop-item-effect">Fungsi: Pulihkan HP</div>
+                <p>Memulihkan 8 HP. Biaya energi: 3. Jatah: 3 pertandingan.</p>
+                <div class="shop-price">🪙 26 Koin</div>
+                <button onclick="buyShopCard('heal', 8, 3, 'Kartu Darah 8', 26)">
+                    Beli
+                </button>
+            </div>
+
+            <div class="shop-item">
+                <h3>⚡ Kartu Serangan Cepat</h3>
+                <div class="shop-item-effect">Fungsi: Damage ke lawan</div>
+                <p>Memberikan 6 damage dengan biaya energi hanya 2. Jatah: 3 pertandingan.</p>
+                <div class="shop-price">🪙 28 Koin</div>
+                <button onclick="buyShopCard('attack', 6, 2, 'Kartu Serangan Cepat', 28)">
+                    Beli
+                </button>
+            </div>
+
+            <div class="shop-item">
+                <h3>✨ Kartu Pemulihan Besar</h3>
+                <div class="shop-item-effect">Fungsi: Pulihkan HP</div>
+                <p>Memulihkan 10 HP. Biaya energi: 4. Jatah: 3 pertandingan.</p>
+                <div class="shop-price">🪙 35 Koin</div>
+                <button onclick="buyShopCard('heal', 10, 4, 'Kartu Pemulihan Besar', 35)">
+                    Beli
+                </button>
+            </div>
+
+            <div class="shop-item">
+                <h3>🔥 Kartu Spesial 10</h3>
+                <div class="shop-item-effect">Fungsi: Damage + Pulihkan HP</div>
+                <p>Memberi 10 damage sekaligus pulih 10 HP. Biaya energi: 5. Jatah: 3 pertandingan.</p>
+                <div class="shop-price">🪙 40 Koin</div>
+                <button onclick="buyShopCard('special', 10, 5, 'Kartu Spesial 10', 40)">
+                    Beli
+                </button>
+            </div>
+        </div>
+
+        <div class="collection-count">
+            Deck Reguler: 12 Kartu &nbsp;|&nbsp; Kartu Shop Aktif: <span id="collectionCount">0</span> Kartu
+        </div>
+
+        <div class="owned-shop-list">
+            <h2>🎒 Inventaris Kartu Shop Kamu</h2>
+            <div id="ownedShopList" class="owned-shop-items"></div>
+        </div>
+
+        <button class="back-button" onclick="showLobby()">← Kembali ke Halaman Utama</button>
+    </div>
+</div>
+
+<!-- ========================= -->
+<!-- HALAMAN HISTORY           -->
+<!-- ========================= -->
+<div id="historyScreen" class="screen" style="display:none;">
+    <div class="sub-screen">
+        <h1>📜 History Pertandingan</h1>
+        <p style="text-align:center;color:#d1d5db;">Catatan seluruh hasil pertandingan yang telah kamu selesaikan.</p>
+
+        <div id="historyList" class="history-list" style="margin-top:20px;"></div>
+
+        <button class="back-button" onclick="showLobby()">← Kembali ke Halaman Utama</button>
+    </div>
+</div>
+
+<!-- ========================= -->
+<!-- HALAMAN CARA BERMAIN      -->
+<!-- ========================= -->
+<div id="howToPlayScreen" class="screen" style="display:none;">
+    <div class="sub-screen">
+        <h1>📖 Cara Bermain</h1>
+
+        <div class="howto-placeholder" id="howToPlayContent">
+            <div style="font-size:40px;margin-bottom:10px;">📝</div>
+            <strong>Panduan Cara Bermain</strong>
+            <p style="margin-top:8px;">Konten cara bermain akan ditambahkan di sini nanti.</p>
+        </div>
+
+        <button class="back-button" onclick="showLobby()">← Kembali ke Halaman Utama</button>
+    </div>
+</div>
+
+<!-- ========================= -->
+<!-- HALAMAN PILIH MODE        -->
+<!-- ========================= -->
+<div id="playMenu" class="screen" style="display:none;">
+    <div class="play-menu">
+        <h1>🎮 Pilih Mode</h1>
+
+        <div class="coin-box" id="playCoinBox">
+            🪙 Koin: <span id="playCoins">20</span>
+        </div>
+
+        <p style="text-align:center;color:#d1d5db;">
+            Jika koin kamu minus, hanya mode Mudah yang dapat dimainkan.
+            Mode lain terbuka kembali setelah koin kembali ke 0 atau lebih.
+        </p>
+
+        <div class="mode-grid">
+            <div class="mode-card">
+                <h3>🟢 Tingkat Kesulitan Mudah</h3>
+                <p>Lawan lebih lemah, efek aksinya lebih kecil, dan sering mengambil langkah kurang optimal.</p>
+                <button onclick="selectMode('easy')">Main</button>
+            </div>
+
+            <div class="mode-card" id="standardModeCard">
+                <h3>🟡 Tingkat Kesulitan Standar</h3>
+                <p>Musuh mulai membaca kondisi HP, pertahanan, dan peluang serangan.</p>
+                <button id="standardModeButton" onclick="selectMode('standard')">Main</button>
+            </div>
+
+            <div class="mode-card" id="hardModeCard">
+                <h3>🔴 Tingkat Kesulitan Sulit</h3>
+                <p>Musuh memilih kartu yang lebih optimal berdasarkan kondisi pertarungan.</p>
+                <button id="hardModeButton" onclick="selectMode('hard')">Main</button>
+            </div>
+
+            <div class="mode-card" id="randomModeCard">
+                <h3>🎲 Mode Acak</h3>
+                <p>Permainan menentukan tingkat kesulitan musuh secara acak.</p>
+                <button id="randomModeButton" onclick="selectMode('random')">Main</button>
+            </div>
+        </div>
+
+        <button class="back-button" onclick="showLobby()">← Kembali ke Halaman Utama</button>
+    </div>
+</div>
+
+<!-- ========================= -->
+<!-- HALAMAN PERTARUNGAN       -->
+<!-- ========================= -->
+<div id="gameScreen" class="game" style="display:none;">
+
+    <div class="battle-topbar">
+        <button onclick="showLobbyFromBattle()">🏠 Lobby</button>
+        <div class="battle-mode">
+            Mode: <span id="currentModeText">-</span>
+            &nbsp;|&nbsp;
+            Lawan: <span id="currentDifficultyText">-</span>
+        </div>
+        <div class="battle-mode">
+            🪙 <span id="battleCoins">20</span>
+        </div>
+        <div class="timer-display" id="battleTimer">⏱️ ∞</div>
+    </div>
+
+    <h1>⚔️ Game Kartu</h1>
+    <div style="text-align:center;color:#facc15;margin-top:-10px;margin-bottom:15px;font-weight:bold;">Battle Arena</div>
+
+    <div class="status">
+        <div class="character">
+            <h2>👤 Pemain</h2>
+            <div class="hp">❤️ HP: <span id="playerHP">20</span></div>
+            <div>🛡️ Pertahanan: <span id="playerDefense">0</span></div>
+            <div class="energy">⚡ Energi: <span id="playerEnergy">5</span>/5</div>
+        </div>
+
+        <div class="character">
+            <h2>👹 <span id="enemyName">Musuh</span></h2>
+            <div class="hp">❤️ HP: <span id="enemyHP">20</span></div>
+            <div>🛡️ Pertahanan: <span id="enemyDefense">0</span></div>
+        </div>
+    </div>
+
+    <div class="turn" id="turnText">Giliran Kamu</div>
+
+    <div class="battle-area">
+        <h3>Kartu Aktif</h3>
+        <div class="active-card">
+            <div class="icon" id="activeIcon">🃏</div>
+            <div id="activeName">Belum ada kartu</div>
+            <div class="value" id="activeValue">-</div>
+            <div class="desc" id="activeDesc">Menunggu kartu dimainkan</div>
+        </div>
+    </div>
+
+    <div class="info">
+        <div>🃏 Deck: <span id="deckCount">12</span></div>
+        <div>✋ Tangan: <span id="handCount">0</span>/5</div>
+        <div>🗑️ Buangan: <span id="discardCountBattle">0</span></div>
+    </div>
+
+    <!-- TEMPAT TERSENDIRI KARTU BELI DI SHOP -->
+    <div class="shop-battle-section">
+        <div class="shop-battle-header">
+            <div class="shop-battle-title">🛒 Slot Kartu Shop (Posisi Acak Tiap Match)</div>
+            <div class="shop-battle-note">Maks. 1x pakai per pertandingan • Jatah 3 pertandingan</div>
+        </div>
+        <div class="shop-battle-slots" id="shopBattleSlots"></div>
+    </div>
+
+    <h3 class="hand-title">Kartu Kamu</h3>
+    <div class="hand" id="hand"></div>
+
+    <div class="controls">
+        <button id="endTurnButton" onclick="endPlayerTurn()">Akhiri Giliran</button>
+    </div>
+
+    <div class="log">
+        <div class="log-title">📜 Log Pertarungan</div>
+        <div id="logText">Game dimulai!</div>
+    </div>
+
+</div>
+
+<!-- ========================= -->
+<!-- POPUP GAME OVER           -->
+<!-- ========================= -->
+<div class="game-over" id="gameOver">
+    <div class="game-over-box">
+        <h2 id="gameOverTitle">Kamu Menang!</h2>
+        <p id="gameOverMessage">Selamat!</p>
+        <div class="result-reward" id="resultReward"></div>
+
+        <div class="game-over-buttons">
+            <button class="restart" onclick="playAgain()">🔄 Main Lagi</button>
+            <button class="lobby-button" onclick="goToLobby()">🏠 Lobby</button>
+        </div>
+    </div>
+</div>
+
+<!-- ========================= -->
+<!-- MODAL PILIH DURASI TIMER   -->
+<!-- ========================= -->
+<div id="timerModal" class="modal">
+    <div class="modal-box">
+        <h2>⏱️ Pilih Durasi Pertandingan</h2>
+        <p id="selectedModeDescription" style="color:#d1d5db;">
+            Pilih berapa lama pertandingan berlangsung.
+        </p>
+
+        <div class="timer-options">
+            <div class="timer-option" onclick="selectDuration(60)">
+                <strong>1 Menit</strong>
+                <span>Pertandingan cepat</span>
+            </div>
+
+            <div class="timer-option" onclick="selectDuration(120)">
+                <strong>2 Menit</strong>
+                <span>Pertandingan sedang</span>
+            </div>
+
+            <div class="timer-option" onclick="selectDuration(180)">
+                <strong>3 Menit</strong>
+                <span>Pertandingan panjang</span>
+            </div>
+
+            <div class="timer-option" onclick="selectDuration(0)">
+                <strong>♾️ Unlimited</strong>
+                <span>Sampai ada yang menang</span>
+            </div>
+        </div>
+
+        <button class="back-button" onclick="closeTimerModal()">Batal</button>
+    </div>
+</div>
+
+<script>
+    // =========================
+    // DATA GAME
+    // =========================
+
+    const MAX_HP = 20;
+    const MAX_ENERGY = 5;
+    const MAX_HAND = 5;
+    const SHOP_CARD_MATCH_LIMIT = 3;
+
+    let playerHP = MAX_HP;
+    let enemyHP = MAX_HP;
+
+    let playerDefense = 0;
+    let enemyDefense = 0;
+
+    let playerEnergy = MAX_ENERGY;
+
+    let playerTurn = true;
+    let gameFinished = false;
+
+    let playerHand = [];
+    let deck = [];
+    let collection = [];
+    let discardPile = [];
+    let emergencyRefills = 0;
+    const MAX_EMERGENCY_REFILLS = 3;
+
+    let playerCoins = Number(localStorage.getItem("cardGameCoins"));
+    if (!Number.isFinite(playerCoins)) {
+        playerCoins = 20;
+    }
+
+    let totalCoinsEarned = Number(localStorage.getItem("cardGameTotalEarned"));
+    if (!Number.isFinite(totalCoinsEarned)) {
+        totalCoinsEarned = 20;
+    }
+
+    let totalCoinsSpent = Number(localStorage.getItem("cardGameTotalSpent"));
+    if (!Number.isFinite(totalCoinsSpent)) {
+        totalCoinsSpent = 0;
+    }
+
+    let totalCoinsLost = Number(localStorage.getItem("cardGameTotalLost"));
+    if (!Number.isFinite(totalCoinsLost)) {
+        totalCoinsLost = 0;
+    }
+
+    let battleWins = Number(localStorage.getItem("cardGameWins"));
+    if (!Number.isFinite(battleWins)) {
+        battleWins = 0;
+    }
+
+    let matchHistory = JSON.parse(
+        localStorage.getItem("cardGameHistory") || "[]"
+    );
+
+    let currentMode = "easy";
+    let currentDifficulty = "easy";
+    let currentEnemyName = "Musuh Mudah";
+
+    let matchDuration = 0;
+    let remainingTime = 0;
+    let matchTimer = null;
+    let enemyTurnTimeout = null;
+
+    let purchasedCards = normalizePurchasedCards(
+        JSON.parse(localStorage.getItem("cardGamePurchasedCards") || "[]")
+    );
+
+    let battleShopSlots = [];
+
+    let maxEnergy = MAX_ENERGY;
+
+    // =========================
+    // DECK DASAR & DESKRIPSI KARTU
+    // =========================
+
+    const originalDeck = [
+        { type: "attack", name: "Serangan", icon: "⚔️", value: 3, cost: 2 },
+        { type: "attack", name: "Serangan", icon: "⚔️", value: 4, cost: 2 },
+        { type: "attack", name: "Serangan", icon: "⚔️", value: 5, cost: 3 },
+        { type: "defense", name: "Pertahanan", icon: "🛡️", value: 2, cost: 1 },
+        { type: "defense", name: "Pertahanan", icon: "🛡️", value: 3, cost: 1 },
+        { type: "defense", name: "Pertahanan", icon: "🛡️", value: 4, cost: 2 },
+        { type: "heal", name: "Pemulihan", icon: "❤️", value: 3, cost: 2 },
+        { type: "heal", name: "Pemulihan", icon: "❤️", value: 4, cost: 2 },
+        { type: "heal", name: "Pemulihan", icon: "❤️", value: 5, cost: 3 },
+        { type: "special", name: "Spesial", icon: "⭐", value: 2, cost: 4 },
+        { type: "special", name: "Spesial", icon: "⭐", value: 3, cost: 4 },
+        { type: "special", name: "Spesial", icon: "⭐", value: 4, cost: 4 }
+    ];
+
+    function getIconByType(type) {
+        const icons = {
+            attack: "⚔️",
+            defense: "🛡️",
+            heal: "❤️",
+            special: "⭐"
+        };
+        return icons[type] || "🃏";
+    }
+
+    function getCardDescription(card) {
+        const val = card.value;
+        if (card.type === "attack") {
+            return `Beri ${val} damage ke lawan`;
+        }
+        if (card.type === "defense") {
+            return `Tambah ${val} pertahanan`;
+        }
+        if (card.type === "heal") {
+            return `Pulihkan ${val} HP`;
+        }
+        if (card.type === "special") {
+            return `Beri ${val} damage & pulih ${val} HP`;
+        }
+        return "Efek kartu";
+    }
+
+    function normalizePurchasedCards(cards) {
+        if (!Array.isArray(cards)) return [];
+        return cards
+            .map((c, idx) => {
+                const remaining = Number.isFinite(Number(c.remainingMatches))
+                    ? Number(c.remainingMatches)
+                    : SHOP_CARD_MATCH_LIMIT;
+                return {
+                    id: c.id || `shop-${Date.now()}-${idx}`,
+                    name: c.name,
+                    type: c.type,
+                    icon: c.icon || getIconByType(c.type),
+                    value: Number(c.value),
+                    cost: Number(c.cost),
+                    remainingMatches: remaining
+                };
+            })
+            .filter(c => c.remainingMatches > 0);
+    }
+
+    function savePurchasedCards() {
+        purchasedCards = purchasedCards.filter(c => c.remainingMatches > 0);
+        localStorage.setItem(
+            "cardGamePurchasedCards",
+            JSON.stringify(purchasedCards)
+        );
+    }
+
+    function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    // =========================
+    // PENYIMPANAN & HISTORY
+    // =========================
+
+    function saveProgress() {
+        localStorage.setItem("cardGameCoins", String(playerCoins));
+        localStorage.setItem("cardGameTotalEarned", String(totalCoinsEarned));
+        localStorage.setItem("cardGameTotalSpent", String(totalCoinsSpent));
+        localStorage.setItem("cardGameTotalLost", String(totalCoinsLost));
+        localStorage.setItem("cardGameWins", String(battleWins));
+        localStorage.setItem("cardGameHistory", JSON.stringify(matchHistory));
+        savePurchasedCards();
+    }
+
+    function addMatchHistory(result, coinChange, note = "") {
+        const now = new Date();
+        const dateStr = now.toLocaleString("id-ID", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+
+        matchHistory.unshift({
+            result: result,
+            mode: getModeLabel(currentMode),
+            difficulty: getDifficultyLabel(currentDifficulty),
+            change: coinChange,
+            coins: playerCoins,
+            playerHP: playerHP,
+            enemyHP: enemyHP,
+            note: note,
+            date: dateStr
+        });
+
+        saveProgress();
+        updateCoinDisplays();
+        updateModeLocks();
+    }
+
+    function rewardBattleVictory(note = "") {
+        playerCoins += 10;
+        totalCoinsEarned += 10;
+        battleWins += 1;
+        addMatchHistory("MENANG", 10, note);
+    }
+
+    function rewardBattleLoss(note = "") {
+        playerCoins -= 5;
+        totalCoinsLost += 5;
+        addMatchHistory("KALAH", -5, note);
+    }
+
+    // =========================
+    // MULAI GAME
+    // =========================
+
+    function startGame() {
+        clearTimeout(enemyTurnTimeout);
+        clearInterval(matchTimer);
+
+        playerHP = MAX_HP;
+        enemyHP = MAX_HP;
+
+        playerDefense = 0;
+        enemyDefense = 0;
+
+        playerEnergy = maxEnergy;
+
+        playerTurn = true;
+        gameFinished = false;
+
+        playerHand = [];
+        discardPile = [];
+        emergencyRefills = 0;
+
+        savePurchasedCards();
+
+        collection = [...originalDeck];
+        deck = shuffleArray(collection);
+
+        battleShopSlots = shuffleArray(purchasedCards).map(card => ({
+            ...card,
+            usedInCurrentMatch: false
+        }));
+
+        document.getElementById("logText").innerHTML = "";
+        document.getElementById("turnText").textContent = "Giliran Kamu";
+        document.getElementById("endTurnButton").disabled = false;
+        document.getElementById("activeIcon").textContent = "🃏";
+        document.getElementById("activeName").textContent = "Belum ada kartu";
+        document.getElementById("activeValue").textContent = "-";
+        document.getElementById("activeDesc").textContent = "Menunggu kartu dimainkan";
+
+        for (let i = 0; i < 4; i++) {
+            drawCard();
+        }
+
+        startMatchTimer();
+        updateDisplay();
+
+        addLog(`Mode ${getDifficultyLabel(currentDifficulty)} dipilih.`);
+        addLog("Menang = +10 koin. Kalah = -5 koin.");
+        if (battleShopSlots.length > 0) {
+            addLog(`🛒 ${battleShopSlots.length} kartu Shop siap di slot khusus dengan urutan posisi acak.`);
+        }
+        addLog("Game dimulai. Kamu mendapatkan 4 kartu.");
+    }
+
+    // =========================
+    // SHUFFLE & DRAW CARD
+    // =========================
+
+    function shuffleDeck() {
+        deck = shuffleArray(deck);
+    }
+
+    function drawCard() {
+        if (playerHand.length >= MAX_HAND) {
+            addLog("Tangan penuh! Tidak bisa mengambil kartu.");
+            return null;
+        }
+
+        const available = ensureDeckAvailable();
+        if (!available || deck.length === 0) {
+            return null;
+        }
+
+        const card = deck.pop();
+        playerHand.push(card);
+        return card;
+    }
+
+    function ensureDeckAvailable() {
+        if (deck.length > 0) {
+            return true;
+        }
+
+        if (discardPile.length > 0) {
+            deck = shuffleArray(discardPile);
+            discardPile = [];
+
+            addLog("🔄 Deck habis! Kartu yang sudah digunakan dikocok kembali.");
+            return true;
+        }
+
+        if (emergencyRefills < MAX_EMERGENCY_REFILLS) {
+            emergencyRefills++;
+            const emergencyCount = 4;
+
+            for (let i = 0; i < emergencyCount; i++) {
+                const randomCard =
+                    originalDeck[Math.floor(Math.random() * originalDeck.length)];
+                deck.push({ ...randomCard });
+            }
+
+            shuffleDeck();
+
+            addLog(
+                `🎲 Deck benar-benar kosong. Pasokan darurat ${emergencyCount} kartu dibuat. (${emergencyRefills}/${MAX_EMERGENCY_REFILLS})`
+            );
+            return true;
+        }
+
+        endDrawGame();
+        return false;
+    }
+
+    function endDrawGame() {
+        if (gameFinished) {
+            return;
+        }
+
+        gameFinished = true;
+        clearInterval(matchTimer);
+        clearTimeout(enemyTurnTimeout);
+
+        addMatchHistory("SERI", 0, "Kartu & pasokan darurat habis");
+
+        document.getElementById("gameOverTitle").textContent = "🤝 Seri!";
+        document.getElementById("gameOverMessage").textContent =
+            "Kedua pihak kehabisan kartu dan pasokan darurat sudah habis.";
+        document.getElementById("resultReward").textContent =
+            "🪙 Tidak ada perubahan koin";
+        document.getElementById("gameOver").style.display = "flex";
+        document.getElementById("turnText").textContent = "Pertandingan Berakhir";
+        document.getElementById("endTurnButton").disabled = true;
+
+        addLog("Pertandingan berakhir seri karena tidak ada kartu tersisa.");
+    }
+
+    function discardCard(card) {
+        if (!card) return;
+        discardPile.push({ ...card });
+    }
+
+    // =========================
+    // RENDER & PLAY KARTU SHOP DI ARENA
+    // =========================
+
+    function renderShopBattleSlots() {
+        const container = document.getElementById("shopBattleSlots");
+        if (!container) return;
+
+        if (!battleShopSlots.length) {
+            container.innerHTML =
+                `<div class="shop-battle-empty">
+                    Belum ada kartu Shop yang dimiliki. Beli kartu di menu <strong>SHOP</strong> agar muncul di slot khusus ini.
+                </div>`;
+            return;
+        }
+
+        container.innerHTML = "";
+
+        battleShopSlots.forEach((slotCard, idx) => {
+            const cardEl = document.createElement("div");
+            cardEl.className = `shop-slot-card ${slotCard.type}`;
+
+            const canUse =
+                playerTurn &&
+                !gameFinished &&
+                !slotCard.usedInCurrentMatch &&
+                slotCard.remainingMatches > 0 &&
+                slotCard.cost <= playerEnergy;
+
+            if (!canUse) {
+                cardEl.classList.add("cannot-play");
+            }
+
+            let statusText = "";
+            if (slotCard.usedInCurrentMatch) {
+                statusText = "Sudah dipakai di match ini";
+            } else if (slotCard.cost > playerEnergy) {
+                statusText = "Energi kurang";
+            }
+
+            const descText = getCardDescription(slotCard);
+            cardEl.title = `${slotCard.name} — ${descText} (Sisa ${slotCard.remainingMatches}/${SHOP_CARD_MATCH_LIMIT} pertandingan)`;
+
+            cardEl.innerHTML = `
+                <div>
+                    <div class="shop-quota-badge">Sisa: ${slotCard.remainingMatches}/${SHOP_CARD_MATCH_LIMIT} Match</div>
+                    <div class="icon">${slotCard.icon}</div>
+                    <div class="name">${slotCard.name}</div>
+                    <div class="desc">${descText}</div>
+                    <div class="value">${slotCard.value}</div>
+                </div>
+                <div>
+                    <div class="cost">⚡ ${slotCard.cost}</div>
+                    ${statusText ? `<div class="shop-slot-status">${statusText}</div>` : ""}
+                </div>
+            `;
+
+            cardEl.onclick = () => playShopBattleCard(idx);
+            container.appendChild(cardEl);
+        });
+    }
+
+    function playShopBattleCard(idx) {
+        if (!playerTurn || gameFinished) {
+            return;
+        }
+
+        const slotCard = battleShopSlots[idx];
+        if (!slotCard) return;
+
+        if (slotCard.usedInCurrentMatch) {
+            addLog(`${slotCard.name} sudah digunakan pada pertandingan ini.`);
+            return;
+        }
+
+        if (slotCard.remainingMatches <= 0) {
+            addLog(`Jatah pertandingan ${slotCard.name} sudah habis.`);
+            return;
+        }
+
+        if (slotCard.cost > playerEnergy) {
+            addLog("Energi tidak cukup untuk menggunakan kartu Shop ini.");
+            return;
+        }
+
+        playerEnergy -= slotCard.cost;
+        slotCard.usedInCurrentMatch = true;
+        slotCard.remainingMatches = Math.max(0, slotCard.remainingMatches - 1);
+
+        const storedCard = purchasedCards.find(c => c.id === slotCard.id);
+        if (storedCard) {
+            storedCard.remainingMatches = slotCard.remainingMatches;
+        }
+        savePurchasedCards();
+
+        showActiveCard(slotCard);
+        usePlayerCard(slotCard);
+        addLog(
+            `🛒 Kartu Shop "${slotCard.name}" dipakai (Sisa jatah: ${slotCard.remainingMatches}/${SHOP_CARD_MATCH_LIMIT} pertandingan).`
+        );
+
+        updateDisplay();
+        checkGameOver();
+    }
+
+    // =========================
+    // RENDER HAND & PLAY CARD
+    // =========================
+
+    function renderHand() {
+        const handElement = document.getElementById("hand");
+        handElement.innerHTML = "";
+
+        playerHand.forEach((card, index) => {
+            const cardElement = document.createElement("div");
+            cardElement.className = `hand-card ${card.type}`;
+
+            if (card.cost > playerEnergy || !playerTurn || gameFinished) {
+                cardElement.classList.add("cannot-play");
+            }
+
+            const descText = getCardDescription(card);
+            cardElement.title = `${card.name} — ${descText} (Biaya ${card.cost} energi)`;
+
+            cardElement.innerHTML = `
+                <div>
+                    <div class="icon">${card.icon}</div>
+                    <div class="name">${card.name}</div>
+                    <div class="desc">${descText}</div>
+                </div>
+                <div>
+                    <div class="value">${card.value}</div>
+                    <div class="cost">⚡ ${card.cost}</div>
+                </div>
+            `;
+
+            cardElement.onclick = () => playCard(index);
+            handElement.appendChild(cardElement);
+        });
+    }
+
+    function playCard(index) {
+        if (!playerTurn || gameFinished) {
+            return;
+        }
+
+        const card = playerHand[index];
+        if (!card) return;
+
+        if (card.cost > playerEnergy) {
+            addLog("Energi tidak cukup untuk menggunakan kartu ini.");
+            return;
+        }
+
+        playerEnergy -= card.cost;
+        playerHand.splice(index, 1);
+
+        showActiveCard(card);
+        usePlayerCard(card);
+        discardCard(card);
+
+        updateDisplay();
+        checkGameOver();
+    }
+
+    function usePlayerCard(card) {
+        if (card.type === "attack") {
+            let damage = giveDamage("enemy", card.value);
+            addLog(`Kamu menggunakan ${card.name} dan memberikan ${damage} damage.`);
+        } else if (card.type === "defense") {
+            playerDefense += card.value;
+            addLog(`Kamu mendapatkan ${card.value} pertahanan.`);
+        } else if (card.type === "heal") {
+            const oldHP = playerHP;
+            playerHP = Math.min(MAX_HP, playerHP + card.value);
+            const healed = playerHP - oldHP;
+            addLog(`Kamu memulihkan ${healed} HP.`);
+        } else if (card.type === "special") {
+            let damage = giveDamage("enemy", card.value);
+            const oldHP = playerHP;
+            playerHP = Math.min(MAX_HP, playerHP + card.value);
+            const healed = playerHP - oldHP;
+            addLog(`Kartu spesial memberikan ${damage} damage dan memulihkan ${healed} HP.`);
+        }
+    }
+
+    function giveDamage(target, damage) {
+        if (target === "enemy") {
+            if (enemyDefense > 0) {
+                const blocked = Math.min(enemyDefense, damage);
+                enemyDefense -= blocked;
+                damage -= blocked;
+            }
+            enemyHP = Math.max(0, enemyHP - damage);
+            return damage;
+        }
+
+        if (target === "player") {
+            if (playerDefense > 0) {
+                const blocked = Math.min(playerDefense, damage);
+                playerDefense -= blocked;
+                damage -= blocked;
+            }
+            playerHP = Math.max(0, playerHP - damage);
+            return damage;
+        }
+        return 0;
+    }
+
+    // =========================
+    // GILIRAN PEMAIN & MUSUH
+    // =========================
+
+    function endPlayerTurn() {
+        if (!playerTurn || gameFinished) {
+            return;
+        }
+
+        playerTurn = false;
+        document.getElementById("turnText").textContent = "Giliran Musuh...";
+        document.getElementById("endTurnButton").disabled = true;
+
+        updateDisplay();
+        addLog("Kamu mengakhiri giliran.");
+
+        clearTimeout(enemyTurnTimeout);
+        enemyTurnTimeout = setTimeout(enemyTurn, 900);
+    }
+
+    function enemyTurn() {
+        if (gameFinished) {
+            return;
+        }
+
+        addLog("Musuh sedang berpikir...");
+
+        clearTimeout(enemyTurnTimeout);
+        enemyTurnTimeout = setTimeout(() => {
+            if (gameFinished) {
+                return;
+            }
+
+            const hasCards = ensureDeckAvailable();
+            if (!hasCards || gameFinished) {
+                return;
+            }
+
+            const enemyCard = chooseEnemyCard();
+
+            if (!enemyCard) {
+                if (!gameFinished) {
+                    addLog("Musuh tidak mendapatkan kartu.");
+                    startPlayerTurn();
+                }
+                return;
+            }
+
+            // Pada tingkat kesulitan Mudah, efek aksi musuh dikurangi agar lebih mudah dikalahkan
+            const effectiveValue =
+                currentDifficulty === "easy"
+                    ? Math.max(1, Math.floor(enemyCard.value * 0.6))
+                    : enemyCard.value;
+
+            const executedEnemyCard = {
+                ...enemyCard,
+                value: effectiveValue
+            };
+
+            showActiveCard(executedEnemyCard);
+            useEnemyCard(executedEnemyCard);
+            discardCard(enemyCard);
+
+            updateDisplay();
+
+            if (checkGameOver()) {
+                return;
+            }
+
+            startPlayerTurn();
+        }, 900);
+    }
+
+    function chooseEnemyCard() {
+        if (!ensureDeckAvailable() || deck.length === 0) {
+            return null;
+        }
+
+        const healCards = deck.filter(card => card.type === "heal");
+        const attackCards = deck.filter(card => card.type === "attack");
+        const defenseCards = deck.filter(card => card.type === "defense");
+        const specialCards = deck.filter(card => card.type === "special");
+
+        let candidates = [];
+
+        // MUDAH: dibuat lebih mudah dikalahkan — cenderung memilih kartu non-serangan atau nilai lebih kecil
+        if (currentDifficulty === "easy") {
+            const nonAttackCards = [...healCards, ...defenseCards];
+            if (nonAttackCards.length > 0 && Math.random() < 0.65) {
+                candidates = nonAttackCards;
+            } else {
+                candidates = deck;
+            }
+            candidates = [...candidates].sort((a, b) => a.value - b.value);
+            const poolSize = Math.max(1, Math.ceil(candidates.length * 0.6));
+            candidates = candidates.slice(0, poolSize);
+        } else if (currentDifficulty === "standard") {
+            if (enemyHP <= 8 && healCards.length > 0) {
+                candidates = healCards;
+            } else if (playerHP <= 8 && attackCards.length > 0) {
+                candidates = attackCards;
+            } else if (enemyDefense === 0 && enemyHP <= 14 && defenseCards.length > 0) {
+                candidates = defenseCards;
+            } else if (specialCards.length > 0) {
+                candidates = specialCards;
+            } else if (attackCards.length > 0) {
+                candidates = attackCards;
+            } else {
+                candidates = deck;
+            }
+        } else {
+            if (enemyHP <= 10 && healCards.length > 0) {
+                candidates = healCards;
+            } else if (playerHP <= 10 && attackCards.length > 0) {
+                candidates = attackCards;
+            } else if (enemyDefense <= 2 && enemyHP <= 15 && defenseCards.length > 0) {
+                candidates = defenseCards;
+            } else if (playerDefense >= 5 && specialCards.length > 0) {
+                candidates = specialCards;
+            } else if (attackCards.length > 0) {
+                candidates = attackCards;
+            } else if (specialCards.length > 0) {
+                candidates = specialCards;
+            } else {
+                candidates = deck;
+            }
+
+            candidates = [...candidates].sort((a, b) => b.value - a.value);
+        }
+
+        const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+        const index = deck.indexOf(chosen);
+
+        if (index !== -1) {
+            deck.splice(index, 1);
+        }
+
+        return chosen;
+    }
+
+    function useEnemyCard(card) {
+        if (card.type === "attack") {
+            let damage = giveDamage("player", card.value);
+            addLog(`Musuh menggunakan ${card.name} dan memberikan ${damage} damage.`);
+        } else if (card.type === "defense") {
+            enemyDefense += card.value;
+            addLog(`Musuh mendapatkan ${card.value} pertahanan.`);
+        } else if (card.type === "heal") {
+            const oldHP = enemyHP;
+            enemyHP = Math.min(MAX_HP, enemyHP + card.value);
+            const healed = enemyHP - oldHP;
+            addLog(`Musuh memulihkan ${healed} HP.`);
+        } else if (card.type === "special") {
+            let damage = giveDamage("player", card.value);
+            const oldHP = enemyHP;
+            enemyHP = Math.min(MAX_HP, enemyHP + card.value);
+            const healed = enemyHP - oldHP;
+            addLog(`Musuh menggunakan kartu spesial: ${damage} damage dan ${healed} HP pulih.`);
+        }
+    }
+
+    function startPlayerTurn() {
+        if (gameFinished) {
+            return;
+        }
+
+        playerTurn = true;
+        playerEnergy = maxEnergy;
+
+        document.getElementById("turnText").textContent = "Giliran Kamu";
+        document.getElementById("endTurnButton").disabled = false;
+
+        if (playerHand.length < MAX_HAND) {
+            const drawn = drawCard();
+            if (drawn) {
+                addLog("Kamu mendapatkan 1 kartu.");
+            }
+        } else {
+            addLog("Tangan penuh. Kamu tidak mendapatkan kartu tambahan.");
+        }
+
+        updateDisplay();
+    }
+
+    // =========================
+    // ACTIVE CARD & GAME OVER
+    // =========================
+
+    function showActiveCard(card) {
+        document.getElementById("activeIcon").textContent = card.icon;
+        document.getElementById("activeName").textContent = card.name;
+        document.getElementById("activeValue").textContent = card.value;
+        document.getElementById("activeDesc").textContent = getCardDescription(card);
+    }
+
+    function checkGameOver() {
+        if (enemyHP <= 0 && !gameFinished) {
+            gameFinished = true;
+            clearInterval(matchTimer);
+            clearTimeout(enemyTurnTimeout);
+            savePurchasedCards();
+            rewardBattleVictory("Lawan dikalahkan");
+
+            document.getElementById("gameOverTitle").textContent = "🏆 Kamu Menang!";
+            document.getElementById("gameOverMessage").textContent =
+                `${currentEnemyName} berhasil dikalahkan.`;
+            document.getElementById("resultReward").textContent = "🪙 +10 Koin";
+            document.getElementById("gameOver").style.display = "flex";
+            document.getElementById("endTurnButton").disabled = true;
+            return true;
+        }
+
+        if (playerHP <= 0 && !gameFinished) {
+            gameFinished = true;
+            clearInterval(matchTimer);
+            clearTimeout(enemyTurnTimeout);
+            savePurchasedCards();
+            rewardBattleLoss("HP habis");
+
+            document.getElementById("gameOverTitle").textContent = "💀 Kamu Kalah!";
+            document.getElementById("gameOverMessage").textContent =
+                `${currentEnemyName} mengalahkanmu.`;
+            document.getElementById("resultReward").textContent = "🪙 -5 Koin";
+            document.getElementById("gameOver").style.display = "flex";
+            document.getElementById("endTurnButton").disabled = true;
+            return true;
+        }
+
+        return false;
+    }
+
+    function updateDisplay() {
+        document.getElementById("playerHP").textContent = playerHP;
+        document.getElementById("enemyHP").textContent = enemyHP;
+        document.getElementById("playerDefense").textContent = playerDefense;
+        document.getElementById("enemyDefense").textContent = enemyDefense;
+        document.getElementById("playerEnergy").textContent = playerEnergy;
+        document.getElementById("deckCount").textContent = deck.length;
+        document.getElementById("handCount").textContent = playerHand.length;
+        document.getElementById("discardCountBattle").textContent = discardPile.length;
+        document.getElementById("battleCoins").textContent = playerCoins;
+
+        renderShopBattleSlots();
+        renderHand();
+    }
+
+    function addLog(message) {
+        const log = document.getElementById("logText");
+        log.innerHTML = message + "<br>" + log.innerHTML;
+    }
+
+    // =========================
+    // TIMER & WAKTU HABIS
+    // =========================
+
+    function selectDuration(seconds) {
+        matchDuration = seconds;
+        remainingTime = seconds;
+
+        document.getElementById("timerModal").style.display = "none";
+        document.getElementById("currentModeText").textContent = getModeLabel(currentMode);
+        document.getElementById("currentDifficultyText").textContent = getDifficultyLabel(currentDifficulty);
+        document.getElementById("enemyName").textContent = currentEnemyName;
+
+        hideAllScreens();
+        document.getElementById("gameScreen").style.display = "block";
+
+        startGame();
+    }
+
+    function closeTimerModal() {
+        document.getElementById("timerModal").style.display = "none";
+    }
+
+    function startMatchTimer() {
+        clearInterval(matchTimer);
+
+        if (matchDuration === 0) {
+            updateTimerDisplay();
+            return;
+        }
+
+        updateTimerDisplay();
+
+        matchTimer = setInterval(() => {
+            if (gameFinished) {
+                clearInterval(matchTimer);
+                return;
+            }
+
+            remainingTime--;
+            updateTimerDisplay();
+
+            if (remainingTime <= 0) {
+                clearInterval(matchTimer);
+                finishByTimeLimit();
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        const timer = document.getElementById("battleTimer");
+        if (!timer) return;
+
+        if (matchDuration === 0) {
+            timer.textContent = "⏱️ ∞";
+            timer.classList.remove("timer-warning");
+            return;
+        }
+
+        const minutes = Math.floor(remainingTime / 60);
+        const seconds = remainingTime % 60;
+
+        timer.textContent = `⏱️ ${minutes}:${String(seconds).padStart(2, "0")}`;
+        timer.classList.toggle("timer-warning", remainingTime <= 10);
+    }
+
+    function finishByTimeLimit() {
+        if (gameFinished) {
+            return;
+        }
+
+        gameFinished = true;
+        clearTimeout(enemyTurnTimeout);
+        savePurchasedCards();
+        document.getElementById("endTurnButton").disabled = true;
+        document.getElementById("turnText").textContent = "Waktu Habis!";
+
+        if (playerHP > enemyHP) {
+            rewardBattleVictory(`Waktu habis (HP ${playerHP} vs ${enemyHP})`);
+
+            document.getElementById("gameOverTitle").textContent = "⏰ Kamu Menang!";
+            document.getElementById("gameOverMessage").textContent =
+                `Waktu habis! HP kamu (${playerHP}) lebih banyak dari lawan (${enemyHP}).`;
+            document.getElementById("resultReward").textContent = "🪙 +10 Koin";
+        } else if (enemyHP > playerHP) {
+            rewardBattleLoss(`Waktu habis (HP ${playerHP} vs ${enemyHP})`);
+
+            document.getElementById("gameOverTitle").textContent = "⏰ Kamu Kalah!";
+            document.getElementById("gameOverMessage").textContent =
+                `Waktu habis! HP lawan (${enemyHP}) lebih banyak dari kamu (${playerHP}).`;
+            document.getElementById("resultReward").textContent = "🪙 -5 Koin";
+        } else {
+            addMatchHistory("SERI", 0, `Waktu habis (HP sama ${playerHP})`);
+
+            document.getElementById("gameOverTitle").textContent = "⏰ Seri!";
+            document.getElementById("gameOverMessage").textContent =
+                `Waktu habis dan HP kedua pemain sama (${playerHP}).`;
+            document.getElementById("resultReward").textContent =
+                "🪙 Tidak ada perubahan koin";
+        }
+
+        document.getElementById("gameOver").style.display = "flex";
+    }
+
+    // =========================
+    // SHOP
+    // =========================
+
+    function buyShopCard(type, value, cost, name, price) {
+        if (playerCoins < price) {
+            alert(
+                `Koin tidak cukup. Kamu membutuhkan ${price} koin, tetapi saldo kamu ${playerCoins} koin.`
+            );
+            return;
+        }
+
+        playerCoins -= price;
+
+        const card = {
+            id: `shop-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+            name: name,
+            type: type,
+            icon: getIconByType(type),
+            value: value,
+            cost: cost,
+            remainingMatches: SHOP_CARD_MATCH_LIMIT
+        };
+
+        purchasedCards.push(card);
+        totalCoinsSpent += price;
+
+        saveProgress();
+        updateCoinDisplays();
+        updateModeLocks();
+        updateCollectionDisplay();
+
+        alert(`${name} berhasil dibeli! Bisa dipakai ${SHOP_CARD_MATCH_LIMIT} kali di ${SHOP_CARD_MATCH_LIMIT} pertandingan berbeda.`);
+    }
+
+    function updateCollectionDisplay() {
+        savePurchasedCards();
+
+        const element = document.getElementById("collectionCount");
+        if (element) {
+            element.textContent = purchasedCards.length;
+        }
+
+        const listEl = document.getElementById("ownedShopList");
+        if (listEl) {
+            if (!purchasedCards.length) {
+                listEl.innerHTML =
+                    `<div style="color:#9ca3af;font-size:14px;">Belum ada kartu Shop di inventaris.</div>`;
+            } else {
+                listEl.innerHTML = purchasedCards
+                    .map(
+                        c => `
+                        <div class="owned-chip">
+                            ${c.icon} <strong>${c.name}</strong> (${getCardDescription(c)}) • Sisa <strong>${c.remainingMatches}/${SHOP_CARD_MATCH_LIMIT}</strong> pertandingan
+                        </div>
+                    `
+                    )
+                    .join("");
+            }
+        }
+    }
+
+    // =========================
+    // NAVIGASI & TAMPILAN UI
+    // =========================
+
+    function getModeLabel(mode) {
+        const labels = {
+            easy: "Mudah",
+            standard: "Standar",
+            hard: "Sulit",
+            random: "Acak"
+        };
+        return labels[mode] || mode;
+    }
+
+    function getDifficultyLabel(difficulty) {
+        const labels = {
+            easy: "Mudah",
+            standard: "Standar",
+            hard: "Sulit"
+        };
+        return labels[difficulty] || difficulty;
+    }
+
+    function getRandomDifficulty() {
+        const difficulties = ["easy", "standard", "hard"];
+        return difficulties[Math.floor(Math.random() * difficulties.length)];
+    }
+
+    function renderHistory() {
+        const list = document.getElementById("historyList");
+        if (!list) return;
+
+        if (!matchHistory.length) {
+            list.innerHTML =
+                `<div style="color:#9ca3af;text-align:center;padding:20px;background:#111827;border-radius:10px;">
+                    Belum ada pertandingan yang tercatat.
+                </div>`;
+            return;
+        }
+
+        list.innerHTML = matchHistory.map(item => {
+            let statusClass = "history-draw";
+            if (item.result === "MENANG") statusClass = "history-win";
+            else if (item.result === "KALAH") statusClass = "history-loss";
+
+            const sign = item.change > 0 ? "+" : "";
+            const hpInfo = (item.playerHP !== undefined && item.enemyHP !== undefined)
+                ? ` • HP Akhir: ${item.playerHP} vs ${item.enemyHP}`
+                : "";
+            const noteInfo = item.note ? ` (${item.note})` : "";
+
+            return `
+                <div class="history-item ${statusClass}">
+                    <div>
+                        <strong>${item.result}</strong>
+                        — Mode ${item.mode} / Lawan ${item.difficulty}${noteInfo}
+                        <br>
+                        <small style="color:#d1d5db;">${item.date}${hpInfo}</small>
+                    </div>
+                    <div style="text-align:right;">
+                        <strong>${sign}${item.change} 🪙</strong>
+                        <br>
+                        <small style="color:#d1d5db;">Saldo: ${item.coins} 🪙</small>
+                    </div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function updateCoinDisplays() {
+        const coinElements = [
+            document.getElementById("lobbyCoins"),
+            document.getElementById("shopCoins"),
+            document.getElementById("playCoins"),
+            document.getElementById("battleCoins")
+        ];
+
+        coinElements.forEach(element => {
+            if (element) {
+                element.textContent = playerCoins;
+            }
+        });
+
+        ["lobbyCoinBox", "shopCoinBox", "playCoinBox"].forEach(boxId => {
+            const box = document.getElementById(boxId);
+            if (box) {
+                box.classList.toggle("coin-negative", playerCoins < 0);
+            }
+        });
+    }
+
+    function updateModeLocks() {
+        const locked = playerCoins < 0;
+
+        ["standard", "hard", "random"].forEach(mode => {
+            const button = document.getElementById(`${mode}ModeButton`);
+            const card = document.getElementById(`${mode}ModeCard`);
+
+            if (button) {
+                button.disabled = locked;
+                button.textContent = locked ? "🔒 Terkunci" : "Main";
+            }
+
+            if (card) {
+                card.classList.toggle("locked", locked);
+            }
+        });
+    }
+
+    function hideAllScreens() {
+        document.getElementById("lobby").style.display = "none";
+        document.getElementById("shopScreen").style.display = "none";
+        document.getElementById("historyScreen").style.display = "none";
+        document.getElementById("howToPlayScreen").style.display = "none";
+        document.getElementById("playMenu").style.display = "none";
+        document.getElementById("gameScreen").style.display = "none";
+        document.getElementById("gameOver").style.display = "none";
+        document.getElementById("timerModal").style.display = "none";
+    }
+
+    function showLobby() {
+        hideAllScreens();
+        document.getElementById("lobby").style.display = "block";
+        updateCoinDisplays();
+        updateModeLocks();
+    }
+
+    function showShopScreen() {
+        hideAllScreens();
+        document.getElementById("shopScreen").style.display = "block";
+        updateCoinDisplays();
+        updateCollectionDisplay();
+    }
+
+    function showHistoryScreen() {
+        hideAllScreens();
+        document.getElementById("historyScreen").style.display = "block";
+        renderHistory();
+    }
+
+    function showHowToPlayScreen() {
+        hideAllScreens();
+        document.getElementById("howToPlayScreen").style.display = "block";
+    }
+
+    function showPlayMenu() {
+        hideAllScreens();
+        document.getElementById("playMenu").style.display = "block";
+        updateCoinDisplays();
+        updateModeLocks();
+    }
+
+    function selectMode(mode) {
+        if (playerCoins < 0 && mode !== "easy") {
+            return;
+        }
+
+        currentMode = mode;
+        currentDifficulty = (mode === "random") ? getRandomDifficulty() : mode;
+        currentEnemyName = `Musuh ${getDifficultyLabel(currentDifficulty)}`;
+
+        document.getElementById("selectedModeDescription").textContent =
+            `Mode ${getModeLabel(currentMode)} — lawan ${getDifficultyLabel(currentDifficulty)}. Pilih durasi pertandingan.`;
+
+        document.getElementById("timerModal").style.display = "flex";
+    }
+
+    function playAgain() {
+        clearInterval(matchTimer);
+        clearTimeout(enemyTurnTimeout);
+        savePurchasedCards();
+        showPlayMenu();
+    }
+
+    function goToLobby() {
+        clearInterval(matchTimer);
+        clearTimeout(enemyTurnTimeout);
+        savePurchasedCards();
+        showLobby();
+    }
+
+    function showLobbyFromBattle() {
+        clearInterval(matchTimer);
+        clearTimeout(enemyTurnTimeout);
+        gameFinished = true;
+        savePurchasedCards();
+        showLobby();
+    }
+
+    // Inisialisasi halaman utama saat pertama kali dibuka
+    savePurchasedCards();
+    showLobby();
+</script>
+
+</body>
+</html>
